@@ -45,7 +45,7 @@ export default function Proposition() {
         <ul className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-14">
           {ITEMS.map((item) => (
             <li key={item.n}>
-              <p className="font-serif text-2xl text-brass">{item.n}</p>
+              <p className="font-serif text-2xl text-forest">{item.n}</p>
               <h3 className="mt-3 font-serif text-2xl text-ink leading-snug">
                 {item.title}
               </h3>

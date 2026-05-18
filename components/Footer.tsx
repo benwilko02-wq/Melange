@@ -23,7 +23,6 @@ export default function Footer() {
 
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between text-xs text-bone/60">
           <span>{`\u00A9 ${year} The Toorak Collective`}</span>
-          <span>ABN 00 000 000 000</span>
         </div>
       </div>
     </footer>

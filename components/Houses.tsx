@@ -53,7 +53,7 @@ function statusClass(status: Status) {
     case "now":
       return "text-forest";
     case "limited":
-      return "text-brass";
+      return "text-ink";
     case "waitlist":
     default:
       return "text-ink/60";

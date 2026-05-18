@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const NAV_LINKS = [
   { href: "#houses", label: "The Houses" },
@@ -11,6 +11,8 @@ const NAV_LINKS = [
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const firstMobileLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const toggleButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -20,6 +22,20 @@ export default function Nav() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    // Move focus into the panel for keyboard and screen-reader users.
+    firstMobileLinkRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggleButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const shellClasses = scrolled
     ? "bg-bone text-ink border-b border-bone-dark"
@@ -49,7 +65,7 @@ export default function Nav() {
           ))}
           <a
             href="#register"
-            className="inline-flex items-center rounded-full bg-forest px-4 py-2 text-sm text-bone hover:bg-brass transition-colors"
+            className="inline-flex items-center rounded-full bg-forest px-4 py-2 text-sm text-bone hover:bg-ink transition-colors"
           >
             Register interest
           </a>
@@ -58,14 +74,16 @@ export default function Nav() {
         <div className="flex items-center gap-3 md:hidden">
           <a
             href="#register"
-            className="inline-flex items-center rounded-full bg-forest px-3 py-1.5 text-xs text-bone hover:bg-brass transition-colors"
+            className="inline-flex items-center rounded-full bg-forest px-3 py-1.5 text-xs text-bone hover:bg-ink transition-colors"
           >
             Register interest
           </a>
           <button
+            ref={toggleButtonRef}
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-nav-panel"
             onClick={() => setOpen((v) => !v)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current"
           >
@@ -107,11 +125,15 @@ export default function Nav() {
       </div>
 
       {open ? (
-        <div className="md:hidden bg-bone text-ink border-t border-bone-dark">
+        <div
+          id="mobile-nav-panel"
+          className="md:hidden bg-bone text-ink border-t border-bone-dark"
+        >
           <nav className="mx-auto max-w-7xl px-6 lg:px-10 py-4 flex flex-col gap-4 text-sm">
-            {NAV_LINKS.map((link) => (
+            {NAV_LINKS.map((link, index) => (
               <a
                 key={link.href}
+                ref={index === 0 ? firstMobileLinkRef : undefined}
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className="hover:text-brass"

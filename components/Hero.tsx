@@ -36,7 +36,7 @@ export default function Hero() {
         <div className="mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4">
           <a
             href="#register"
-            className="inline-flex items-center justify-center rounded-full bg-forest px-6 py-3 text-sm font-medium text-bone hover:bg-brass transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="inline-flex items-center justify-center rounded-full bg-forest px-6 py-3 text-sm font-medium text-bone hover:bg-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             Register interest
           </a>

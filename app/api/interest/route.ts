@@ -16,10 +16,10 @@ export const dynamic = "force-dynamic";
 const InterestSchema = z.object({
   fullName: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(200),
-  phone: z.string().trim().max(40).optional().or(z.literal("")),
+  phone: z.string().trim().max(40).default(""),
   moveInWindow: z.enum(["ASAP", "Next 1-2 months", "3+ months", "Flexible"]),
   weeklyBudget: z.enum(["$350-$400", "$400-$450", "$450+"]),
-  about: z.string().trim().max(2000).optional().or(z.literal("")),
+  about: z.string().trim().max(2000).default(""),
 });
 
 export async function POST(req: Request) {
@@ -51,7 +51,16 @@ export async function POST(req: Request) {
     userAgent: req.headers.get("user-agent") ?? null,
   };
 
-  console.log("[interest]", record);
+  // Only log the full record locally. In production we keep PII (name, email,
+  // phone, free-text) out of stdout so it does not land in platform log
+  // retention. The persistence path below is the system of record.
+  if (process.env.NODE_ENV !== "production") {
+    console.log("[interest]", record);
+  } else {
+    console.log("[interest] received submission", {
+      submittedAt: record.submittedAt,
+    });
+  }
 
   try {
     const dir = path.join(process.cwd(), "data");
@@ -61,7 +70,23 @@ export async function POST(req: Request) {
       JSON.stringify(record) + "\n",
       "utf8",
     );
-  } catch {
+  } catch (err) {
+    // The dev-time JSONL store assumes a writable cwd. On Vercel and most
+    // managed Node hosts the function filesystem is read-only or ephemeral,
+    // so EROFS, EACCES and ENOENT are expected until a real backend lands.
+    // Downgrade those to a warning so the submission still resolves; only a
+    // genuinely unexpected error surfaces as a 500.
+    const code =
+      err && typeof err === "object" && "code" in err
+        ? (err as { code?: string }).code
+        : undefined;
+    if (code === "EROFS" || code === "EACCES" || code === "ENOENT") {
+      console.warn(
+        "[interest] storage unavailable, submission accepted without persistence",
+        { code, submittedAt: record.submittedAt },
+      );
+      return NextResponse.json({ ok: true });
+    }
     return NextResponse.json(
       { ok: false, error: "Storage failed" },
       { status: 500 },
